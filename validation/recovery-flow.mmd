@@ -1,0 +1,7 @@
+flowchart TD
+    Start["Interface event or scheduled check"] --> Probe["Check independent internet reachability"]
+    Probe --> Reachable{"Internet reachable?"}
+    Reachable -->|Yes| Healthy["Record healthy result"]
+    Reachable -->|No| Recover["Run authorized session renewal"]
+    Recover --> Verify["Check independent internet reachability again"]
+    Verify --> Outcome["Record measured outcome"]
