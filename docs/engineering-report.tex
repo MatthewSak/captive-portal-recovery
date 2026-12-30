@@ -1,0 +1,93 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=22mm,bottom=21mm,left=22mm,right=22mm]{geometry}
+\usepackage{XCharter}
+\usepackage{xcolor,graphicx,tabularx,booktabs,tikz}
+\usepackage{titlesec,enumitem,needspace,fancyhdr,hyperref}
+\usetikzlibrary{positioning,arrows.meta}
+
+\definecolor{ink}{HTML}{1B2837}
+\definecolor{accent}{HTML}{106067}
+\definecolor{muted}{HTML}{506170}
+\definecolor{rulegray}{HTML}{C5D1D6}
+\definecolor{panel}{HTML}{F0F6F6}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdfauthor={Matthew Sakhno}}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.05}
+\raggedbottom
+\setlist{topsep=2pt,itemsep=2pt,parsep=0pt,leftmargin=1.6em}
+\titleformat{\section}{\normalfont\sffamily\bfseries\large\color{accent}}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt}{2pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\sffamily\textcolor{muted}{Matthew Sakhno \enspace / \enspace Engineering report}}
+\fancyfoot[R]{\footnotesize\sffamily\textcolor{muted}{\thepage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\newcommand{\reportheading}[1]{%
+  \noindent{\small\sffamily\bfseries\color{accent} ENGINEERING REPORT}\par\vspace{4pt}
+  {\raggedright\fontsize{23}{27}\selectfont\bfseries #1\par}\vspace{4pt}
+  {\small\sffamily\href{https://matthewsakhno.com/}{Matthew Sakhno}}\par
+  \vspace{4pt}{\color{rulegray}\hrule height 0.6pt}\vspace{8pt}}
+
+% Diagram boxes use the same labels and directions as the published report.
+\tikzset{component/.style={draw=accent,fill=panel,rounded corners=3pt,
+      minimum height=11mm,text width=27mm,align=center,inner sep=2mm,font=\small\sffamily},
+    cable/.style={draw=accent,thick,-{Stealth}},
+    edgecaption/.style={font=\scriptsize\sffamily,text=muted,align=center,fill=white,inner sep=1pt}}
+\hypersetup{pdftitle={OpenWrt Connectivity Recovery}}
+\begin{document}
+\reportheading{OpenWrt Connectivity Recovery}
+
+\textbf{Engineering report}
+
+\Needspace{3\baselineskip}\section*{Problem and boundary}
+
+An OpenWrt router serving my own devices could stay connected to the residence access point after my authorized upstream session expired. Local routing still worked while internet and remote access failed. The project detects this difference and restores an authorized session.
+
+\Needspace{3\baselineskip}\section*{Recovery architecture}
+
+{\small\renewcommand{\arraystretch}{1.27}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}YY@{}}
+\toprule
+\textbf{Trigger} & \textbf{What it observes} & \textbf{Design purpose} \\
+\midrule
+Interface-up event & A fresh association or WAN interface coming up after a reboot & Check connectivity promptly after a visible link change. \\
+Scheduled check & A link that remains up while its upstream session expires & Catch a failure the interface event cannot see. \\
+Independent verification & An ordinary outbound request after the recovery attempt & Determine whether usable internet access returned. \\
+\bottomrule
+\end{tabularx}}
+
+
+Both triggers lead to the same reachability decision. A healthy check exits immediately. After a recovery attempt, a separate outbound request decides the result and the timestamp is logged. The \href{https://github.com/MatthewSak/captive-portal-recovery/blob/main/validation/recovery-flow.mmd}{recovery diagram} shows the control flow without identifying any network endpoint.
+
+\Needspace{3\baselineskip}\section*{Test design}
+
+{\small\renewcommand{\arraystretch}{1.27}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}YY@{}}
+\toprule
+\textbf{Scenario} & \textbf{Trigger under test} & \textbf{Evidence to record} \\
+\midrule
+Reassociation or reboot & Interface event & Interface-up time and the first healthy outbound request. \\
+Existing session expires while connected & Scheduled check & First failed check, recovery attempt, and first healthy outbound response. \\
+Portal acknowledges while forwarding is unavailable & Independent verification & The acknowledgment and the separate failed or successful reachability check. \\
+\bottomrule
+\end{tabularx}}
+
+
+An early test produced a portal success response while internet access still failed. That result exposed the most important design error. I changed the criterion to the first healthy outbound request and tested recovery both after a disconnected internet session and after reconnecting to Wi-Fi.
+
+\Needspace{3\baselineskip}\section*{Reproduction scope}
+
+The documented architecture is for an authorized lab or personal network. The public material includes a conceptual diagram and test method. Availability distributions, provider-specific configuration, and raw network records are outside the evidence in this repository.
+
+\href{https://matthewsakhno.com/automating-captive-portal-reauthentication-student-residence-networks/}{Public case study and observed failure}
+
+\href{https://github.com/MatthewSak/captive-portal-recovery/tree/main/monitor}{OpenWrt connectivity monitor and local tests}. The public monitor checks connectivity and hands sign-in to the operator.
+
+\end{document}

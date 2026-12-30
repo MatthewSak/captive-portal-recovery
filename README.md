@@ -32,6 +32,7 @@ A Wi-Fi association or successful portal response is only one part of the check.
 
 ## Engineering report and project files
 
-[Engineering report (PDF)](docs/engineering-report.pdf) · [Report source (Markdown)](docs/engineering-report.md)
+[Engineering report (PDF)](docs/engineering-report.pdf) · [LaTeX source](docs/engineering-report.tex)
 
 - [Validation files and setup evidence](validation/README.md)
+- [OpenWrt connectivity monitor and tests](monitor/README.md)
