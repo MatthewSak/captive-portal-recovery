@@ -19,14 +19,9 @@ An early test got a success response from the portal while the internet still fa
 
 ## How recovery is verified
 
-```mermaid
-flowchart LR
-    Event["OpenWrt link event or scheduled check"] --> Probe["Independent outbound connectivity check"]
-    Probe -->|"Healthy"| Log["Record the result"]
-    Probe -->|"Session expired"| Portal["Renew the authorized portal session"]
-    Portal --> Confirm["Check outbound connectivity again"]
-    Confirm --> Log
-```
+<img src="docs/diagrams/network-recovery-flow.png" width="379" alt="An OpenWrt event or schedule starts an outbound check. A healthy link is logged. An expired portal session is renewed and the link is checked again before logging.">
+
+[Editable diagram source](docs/diagrams/network-recovery-flow.mmd)
 
 A Wi-Fi association or successful portal response is only one part of the check. The project records independent internet connectivity before calling the session restored.
 
